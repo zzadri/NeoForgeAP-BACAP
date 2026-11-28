@@ -43,6 +43,21 @@ so seeds generated before are no longer valid.
 
 Afterwards the jar and the apworld are rebuilt.
 
+## The options page
+
+`site/` is a static page that builds the player YAML. Its options are read from `apworld/minecraft/Options.py`, so the page
+follows the apworld. `site/options.json` is generated and not committed.
+
+To preview it locally:
+
+```
+python3 -I tools/gen_site_data.py "$PWD"
+cd site && python3 -m http.server
+```
+
+`.github/workflows/pages.yml` publishes it with GitHub Pages when `site/` or the options change. The repository setting
+Pages > Source has to be "GitHub Actions". On a private repository, Pages needs a paid GitHub plan.
+
 ## Publishing a release
 
 `.github/workflows/release.yml` runs when a tag starting with `v` is pushed. It builds the jar, zips the apworld and

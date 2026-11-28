@@ -44,6 +44,21 @@ version de BACAP les décale, donc les seeds générées avant ne sont plus vali
 
 Le jar et l'apworld sont ensuite reconstruits.
 
+## La page des options
+
+`site/` est une page statique qui construit le YAML du joueur. Ses options sont lues dans `apworld/minecraft/Options.py`,
+donc la page suit l'apworld. `site/options.json` est généré et n'est pas versionné.
+
+Pour la prévisualiser en local :
+
+```
+python3 -I tools/gen_site_data.py "$PWD"
+cd site && python3 -m http.server
+```
+
+`.github/workflows/pages.yml` la publie avec GitHub Pages quand `site/` ou les options changent. Le réglage du dépôt
+Pages > Source doit être « GitHub Actions ». Sur un dépôt privé, Pages demande une offre GitHub payante.
+
 ## Publier une release
 
 `.github/workflows/release.yml` s'exécute quand un tag commençant par `v` est poussé. Il compile le jar, zippe l'apworld

@@ -52,6 +52,8 @@ Building from source: [docs/building.md](docs/building.md).
 
 ## YAML options
 
+The [options page](https://zzadri.github.io/NeoForgeAP-BACAP/) builds the YAML file.
+
 All options go under `Minecraft:`. Options not listed here are unchanged from upstream.
 
 | Option | Default | Effect |
@@ -59,7 +61,7 @@ All options go under `Minecraft:`. Options not listed here are unchanged from up
 | `include_bacap` | `false` | Makes BACAP advancements locations. |
 | `bacap_statistics` | `true` | Includes the Statistics tab (long grinds such as walking or minecart distance). |
 | `bacap_super_challenges` | `false` | Includes the Super Challenges tab (`All the Items!`, `A Million Blocks Away`, ...) and the `Super Challenges Milestone`. |
-| `bacap_excluded` | empty | Advancement names to remove. A name shared by two advancements ends with its tab, for example `Time to Mine! (bacap)`. |
+| `bacap_excluded` | empty | Advancement names to remove. A name shared by two advancements ends with its tab, for example `Over-Overkill (enchanting)`. |
 | `bacap_progression` | `false` | Allows progression items on BACAP locations. The logic is rough (tab and frame only) and a softlock is possible. Only generation was tested. |
 | `advancement_goal` | `40` | The maximum is now 1245 (138 plus all BACAP locations). |
 

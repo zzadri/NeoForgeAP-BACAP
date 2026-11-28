@@ -106,7 +106,7 @@ class BacapStatistics(DefaultOnToggle):
 
 
 class BacapExcluded(OptionSet):
-    """BACAP advancements to remove individually, by name. Names that exist twice end in their tab, e.g. "Lava (nether)"."""
+    """BACAP advancements to remove individually, by name. Names that exist twice end in their tab, e.g. "Over-Overkill (enchanting)"."""
     display_name = "Excluded BACAP Advancements"
     valid_keys = frozenset(e["name"] for e in bacap_info)
 

@@ -1,0 +1,39 @@
+name: Pages
+
+# Publishes the player options page from site/. options.json is generated from the apworld on each run.
+on:
+  push:
+    branches: [bacap, main]
+    paths:
+      - "site/**"
+      - "apworld/minecraft/Options.py"
+      - "apworld/minecraft/data/bacap.json"
+      - "tools/gen_site_data.py"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate options.json
+        run: python3 -I tools/gen_site_data.py "$PWD"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

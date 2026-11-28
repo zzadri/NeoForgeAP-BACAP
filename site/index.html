@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minecraft + BACAP · Player options</title>
+  <meta name="description" content="YAML generator for the Archipelago Minecraft randomizer with BlazeandCave's Advancements Pack locations.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1>Minecraft <span class="plus">+</span> BACAP</h1>
+      <p>Player options for the Archipelago Minecraft randomizer with the
+        <a href="https://modrinth.com/datapack/blazeandcaves-advancements-pack">BlazeandCave's Advancements Pack</a> locations.</p>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <form id="form" autocomplete="off">
+      <noscript><p class="warn">This page needs JavaScript to build the YAML file.</p></noscript>
+      <fieldset class="card" id="player">
+        <legend>Player</legend>
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" type="text" maxlength="16" value="Player">
+          <p class="hint">Slot name used to connect. 16 characters at most.</p>
+        </div>
+        <div class="field">
+          <label for="description">Description</label>
+          <input id="description" type="text" value="">
+          <p class="hint">Optional, shown to the host.</p>
+        </div>
+      </fieldset>
+      <div id="groups"></div>
+    </form>
+
+    <aside class="preview" aria-label="YAML file">
+      <div class="bar">
+        <h2>YAML</h2>
+        <div class="actions">
+          <button type="button" id="copy">Copy</button>
+          <button type="button" id="download" class="primary">Download</button>
+          <button type="button" id="reset">Reset</button>
+        </div>
+      </div>
+      <pre id="output" tabindex="0"></pre>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <p class="hint">Fixed values only. Weights and <code>random</code> can be written by hand in the file.</p>
+    </aside>
+  </main>
+
+  <footer class="wrap foot">
+    <a href="https://github.com/zzadri/NeoForgeAP-BACAP">Source and releases</a>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
