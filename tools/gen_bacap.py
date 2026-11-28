@@ -23,11 +23,21 @@ DUPLICATES = {
 }
 
 
-def title_of(display):
-    t = display["title"]
-    if isinstance(t, str):
-        return t
-    return t.get("translate") or t.get("text")
+def text_of(t):
+    if not t:
+        return ""
+    return t if isinstance(t, str) else t.get("translate") or t.get("text") or ""
+
+
+def icon_of(display):
+    i = display.get("icon")
+    return i if isinstance(i, str) else (i or {}).get("id", "")
+
+
+# tabs that reuse a vanilla root; the others have blazeandcave/<tab>/root
+VANILLA_ROOTS = {"adventure": "adventure", "animal": "husbandry", "end": "end", "nether": "nether"}
+TAB_ORDER = ["adventure", "animal", "biomes", "building", "challenges", "enchanting", "end", "farming",
+             "mining", "monsters", "nether", "potion", "redstone", "statistics", "weaponry", "bacap"]
 
 
 def main(zip_path, mod_root, ap_data):
@@ -49,7 +59,9 @@ def main(zip_path, mod_root, ap_data):
             "path": path,
             "category": path.split("/")[0],
             "frame": d.get("frame", "task"),
-            "title": title_of(d),
+            "title": text_of(d["title"]),
+            "icon": icon_of(d),
+            "desc": text_of(d.get("description")),
         })
 
     vanilla = set(json.loads((Path(ap_data) / VANILLA_NAMES_FILE).read_text())["all_locations"])
@@ -78,7 +90,17 @@ def main(zip_path, mod_root, ap_data):
 
     # apworld
     (Path(ap_data) / "bacap.json").write_text(json.dumps(
-        [{k: e[k] for k in ("id", "name", "category", "frame")} for e in entries], indent=1))
+        [{k: e[k] for k in ("id", "name", "category", "frame", "icon", "desc")} for e in entries],
+        indent=1, ensure_ascii=False), encoding="utf-8")
+
+    # tabs: title and icon come from each tab's root advancement
+    tabs = []
+    for tab in TAB_ORDER:
+        root = (f"data/minecraft/advancement/{VANILLA_ROOTS[tab]}/root.json" if tab in VANILLA_ROOTS
+                else f"{PREFIX}{tab}/root.json")
+        d = json.loads(z.read(root).decode("utf-8-sig"))["display"]
+        tabs.append({"id": tab, "title": text_of(d["title"]), "icon": icon_of(d)})
+    (Path(ap_data) / "bacap_tabs.json").write_text(json.dumps(tabs, indent=1, ensure_ascii=False), encoding="utf-8")
     print(len(entries), "locations; renamed:", sum(1 for e in entries if e["name"] != e["title"]))
 
 

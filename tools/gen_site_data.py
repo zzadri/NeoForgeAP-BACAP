@@ -84,10 +84,12 @@ def main(root):
             raise SystemExit(f"unsupported option type {base} for {field}")
         options.append(o)
 
-    categories = {e["name"]: e["category"] for e in bacap}
+    tabs = json.loads((root / "apworld/minecraft/data/bacap_tabs.json").read_text(encoding="utf-8"))
+    advancements = [{"name": e["name"], "tab": e["category"], "frame": e["frame"], "icon": e["icon"], "desc": e["desc"]}
+                    for e in bacap]
     out = root / "site/options.json"
     out.parent.mkdir(exist_ok=True)
-    out.write_text(json.dumps({"game": "Minecraft", "options": options, "categories": categories},
+    out.write_text(json.dumps({"game": "Minecraft", "options": options, "tabs": tabs, "advancements": advancements},
                               ensure_ascii=False, indent=1), encoding="utf-8")
     print(len(options), "options ->", out)
 

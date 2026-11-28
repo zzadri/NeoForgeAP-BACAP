@@ -9,49 +9,63 @@
 </head>
 <body>
   <header class="top">
-    <div class="wrap">
-      <h1>Minecraft <span class="plus">+</span> BACAP</h1>
-      <p>Player options for the Archipelago Minecraft randomizer with the
-        <a href="https://modrinth.com/datapack/blazeandcaves-advancements-pack">BlazeandCave's Advancements Pack</a> locations.</p>
+    <div class="wrap head">
+      <div>
+        <h1>Minecraft <span class="plus">+</span> BACAP</h1>
+        <p id="subtitle" data-i18n="subtitle"></p>
+        <ol class="steps">
+          <li data-i18n="step1"></li>
+          <li data-i18n="step2"></li>
+          <li data-i18n="step3"></li>
+        </ol>
+      </div>
+      <div id="lang" class="lang" role="group" aria-label="Language"></div>
     </div>
   </header>
 
   <main class="wrap layout">
-    <form id="form" autocomplete="off">
+    <form id="form" autocomplete="off" onsubmit="return false">
       <noscript><p class="warn">This page needs JavaScript to build the YAML file.</p></noscript>
+
+      <fieldset class="card" id="quick">
+        <legend data-i18n="quick"></legend>
+        <div id="presets" class="presets"></div>
+      </fieldset>
+
       <fieldset class="card" id="player">
-        <legend>Player</legend>
+        <legend data-i18n="player"></legend>
         <div class="field">
-          <label for="name">Name</label>
+          <label for="name" data-i18n="name"></label>
           <input id="name" type="text" maxlength="16" value="Player">
-          <p class="hint">Slot name used to connect. 16 characters at most.</p>
+          <p class="hint" data-i18n="name_hint"></p>
         </div>
         <div class="field">
-          <label for="description">Description</label>
+          <label for="description" data-i18n="description"></label>
           <input id="description" type="text" value="">
-          <p class="hint">Optional, shown to the host.</p>
+          <p class="hint" data-i18n="description_hint"></p>
         </div>
       </fieldset>
+
       <div id="groups"></div>
     </form>
 
-    <aside class="preview" aria-label="YAML file">
+    <aside class="preview" aria-labelledby="yamlTitle">
       <div class="bar">
-        <h2>YAML</h2>
+        <h2 id="yamlTitle" data-i18n="yaml"></h2>
         <div class="actions">
-          <button type="button" id="copy">Copy</button>
-          <button type="button" id="download" class="primary">Download</button>
-          <button type="button" id="reset">Reset</button>
+          <button type="button" id="copy" data-i18n="copy"></button>
+          <button type="button" id="download" class="primary" data-i18n="download"></button>
+          <button type="button" id="reset" data-i18n="reset"></button>
         </div>
       </div>
       <pre id="output" tabindex="0"></pre>
       <p id="status" class="status" role="status" aria-live="polite"></p>
-      <p class="hint">Fixed values only. Weights and <code>random</code> can be written by hand in the file.</p>
+      <p class="hint" data-i18n="fixed_note"></p>
     </aside>
   </main>
 
   <footer class="wrap foot">
-    <a href="https://github.com/zzadri/NeoForgeAP-BACAP">Source and releases</a>
+    <a href="https://github.com/zzadri/NeoForgeAP-BACAP" data-i18n="source"></a>
   </footer>
 
   <script type="module" src="app.js"></script>

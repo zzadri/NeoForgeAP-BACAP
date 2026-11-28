@@ -49,10 +49,21 @@ Le jar et l'apworld sont ensuite reconstruits.
 `site/` est une page statique qui construit le YAML du joueur. Ses options sont lues dans `apworld/minecraft/Options.py`,
 donc la page suit l'apworld. `site/options.json` est généré et n'est pas versionné.
 
-Pour la prévisualiser en local :
+La page existe en anglais et en français. Les textes de l'interface et les textes français des options sont dans
+`site/i18n.js` ; les noms et descriptions d'advancements restent en anglais. La langue vient du navigateur, se change sur
+la page, ou se force avec `?lang=fr`.
+
+Le sélecteur d'advancements montre chaque advancement comme une tuile avec l'icône de son item, prise dans le dépôt
+[PrismarineJS/minecraft-assets](https://github.com/PrismarineJS/minecraft-assets) (textures 26.1, chargées depuis
+`raw.githubusercontent.com`, rien n'est stocké ici). Les items absents de ce dépôt affichent leur première lettre. Les
+icônes et descriptions viennent du zip BACAP via `tools/gen_bacap.py`.
+
+Pour la prévisualiser en local et lancer les contrôles (chaque option traduite, chaque advancement avec une icône et un
+onglet) :
 
 ```
 python3 -I tools/gen_site_data.py "$PWD"
+node tools/check_site.mjs
 cd site && python3 -m http.server
 ```
 

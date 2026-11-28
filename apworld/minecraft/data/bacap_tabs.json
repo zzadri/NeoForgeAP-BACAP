@@ -1,0 +1,82 @@
+[
+ {
+  "id": "adventure",
+  "title": "Adventure",
+  "icon": "minecraft:map"
+ },
+ {
+  "id": "animal",
+  "title": "Animals",
+  "icon": "minecraft:beef"
+ },
+ {
+  "id": "biomes",
+  "title": "Biomes",
+  "icon": "minecraft:birch_sapling"
+ },
+ {
+  "id": "building",
+  "title": "Building",
+  "icon": "minecraft:oak_planks"
+ },
+ {
+  "id": "challenges",
+  "title": "Super Challenges",
+  "icon": "minecraft:ender_eye"
+ },
+ {
+  "id": "enchanting",
+  "title": "Enchanting",
+  "icon": "minecraft:enchanting_table"
+ },
+ {
+  "id": "end",
+  "title": "The End",
+  "icon": "minecraft:end_stone"
+ },
+ {
+  "id": "farming",
+  "title": "Farming",
+  "icon": "minecraft:hay_block"
+ },
+ {
+  "id": "mining",
+  "title": "Mining",
+  "icon": "minecraft:cobblestone"
+ },
+ {
+  "id": "monsters",
+  "title": "Monsters",
+  "icon": "minecraft:zombie_head"
+ },
+ {
+  "id": "nether",
+  "title": "Nether",
+  "icon": "minecraft:red_nether_bricks"
+ },
+ {
+  "id": "potion",
+  "title": "Potions",
+  "icon": "minecraft:potion"
+ },
+ {
+  "id": "redstone",
+  "title": "Redstone",
+  "icon": "minecraft:redstone"
+ },
+ {
+  "id": "statistics",
+  "title": "Statistics",
+  "icon": "minecraft:writable_book"
+ },
+ {
+  "id": "weaponry",
+  "title": "Weaponry",
+  "icon": "minecraft:stone_sword"
+ },
+ {
+  "id": "bacap",
+  "title": "BlazeandCave's Advancements Pack",
+  "icon": "minecraft:grass_block"
+ }
+]

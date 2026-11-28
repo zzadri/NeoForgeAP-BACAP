@@ -1,8 +1,20 @@
 import { buildYaml } from "./yaml.js";
+import { LANGS, makeT, optionText, choiceLabel } from "./i18n.js";
 
+// Item icons come from the PrismarineJS minecraft-assets repository (Mojang textures, hotlinked, not stored here).
+const ICON_BASE = "https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/master/data/26.1";
 const ORDER = ["Goal", "BACAP", "World", "Advancements", "Other"];
-const state = { values: {} };
+const PRESETS = {
+  preset_vanilla: { include_bacap: false },
+  preset_bacap: { include_bacap: true },
+  preset_all: { include_bacap: true, bacap_super_challenges: true },
+  preset_test: { include_bacap: true, advancement_goal: 5, required_bosses: "none" },
+};
+
+const state = { values: {}, lang: "en" };
 let data;
+let t;
+const refreshers = []; // called after any option change
 
 const $ = (sel) => document.querySelector(sel);
 const el = (tag, props = {}, ...kids) => {
@@ -11,93 +23,228 @@ const el = (tag, props = {}, ...kids) => {
   return e;
 };
 
-function hint(text) {
-  return el("p", { className: "hint", textContent: text });
+const opt = (key) => data.options.find((o) => o.key === key);
+const val = (key) => (key in state.values ? state.values[key] : opt(key).default);
+
+function pickLang() {
+  const fromUrl = new URLSearchParams(location.search).get("lang");
+  const saved = localStorage.getItem("lang");
+  const guess = (navigator.language || "en").toLowerCase().startsWith("fr") ? "fr" : "en";
+  return [fromUrl, saved, guess].find((l) => l in LANGS);
 }
 
-function control(o) {
-  const id = `opt-${o.key}`;
-  const set = (v) => { state.values[o.key] = v; render(); };
-  const wrap = el("div", { className: "field" });
-
-  if (o.type === "toggle") {
-    const box = el("input", { type: "checkbox", id, checked: o.default });
-    box.addEventListener("change", () => set(box.checked));
-    wrap.append(el("label", { className: "check", htmlFor: id }, box, o.label));
-  } else if (o.type === "range") {
-    const num = el("input", { type: "number", id, min: o.min, max: o.max, value: o.default });
-    num.addEventListener("input", () => {
-      const n = Math.min(o.max, Math.max(o.min, Math.round(Number(num.value))));
-      if (Number.isFinite(n) && num.value !== "") set(n);
-    });
-    wrap.append(el("label", { htmlFor: id, textContent: `${o.label} (${o.min} to ${o.max})` }), num);
-  } else if (o.type === "choice") {
-    const sel = el("select", { id }, ...o.choices.map((c) => el("option", { value: c, textContent: c.replace(/_/g, " ") })));
-    sel.value = o.default;
-    sel.addEventListener("change", () => set(sel.value));
-    wrap.append(el("label", { htmlFor: id, textContent: o.label }), sel);
-  } else if (o.type === "set") {
-    wrap.append(setControl(o, id, set));
-  }
-  if (o.doc) wrap.append(hint(o.doc));
-  return wrap;
+function setValue(key, v) {
+  state.values[key] = v;
+  refresh();
 }
 
-function setControl(o, id, set) {
-  const chosen = new Set();
-  const count = el("span", { className: "count" });
-  const filter = el("input", { type: "search", id, placeholder: "Filter advancements" });
-  const clear = el("button", { type: "button", textContent: "Clear" });
-  const list = el("div", { className: "picklist", role: "group" });
-  list.setAttribute("aria-label", o.label);
-  const rows = o.values.map((name) => {
-    const box = el("input", { type: "checkbox" });
-    box.addEventListener("change", () => {
-      box.checked ? chosen.add(name) : chosen.delete(name);
-      sync();
-    });
-    const row = el("label", { className: "row" }, box, el("span", { textContent: name }),
-      el("small", { textContent: data.categories[name] || "" }));
-    list.append(row);
-    return { name, box, row };
-  });
-  const sync = () => {
-    count.textContent = `${chosen.size} excluded`;
-    set(o.values.filter((n) => chosen.has(n)));
-  };
-  filter.addEventListener("input", () => {
-    const f = filter.value.trim().toLowerCase();
-    rows.forEach((r) => { r.row.hidden = f !== "" && !r.name.toLowerCase().includes(f); });
-  });
-  clear.addEventListener("click", () => { chosen.clear(); rows.forEach((r) => (r.box.checked = false)); sync(); });
-  count.textContent = "0 excluded";
-  return el("div", { className: "setbox" },
-    el("label", { htmlFor: id, textContent: o.label }),
-    el("div", { className: "setbar" }, filter, count, clear), list);
+function refresh() {
+  $("#output").textContent = yamlText();
+  refreshers.forEach((fn) => fn());
 }
 
-function render() {
-  const yaml = buildYaml({
+function yamlText() {
+  return buildYaml({
     game: data.game,
     name: $("#name").value.trim(),
     description: $("#description").value.trim(),
     options: data.options,
     values: state.values,
   });
-  $("#output").textContent = yaml;
-  return yaml;
 }
 
-function build() {
+/* ---------- plain controls ---------- */
+
+function control(o) {
+  const id = `opt-${o.key}`;
+  const { label, doc } = optionText(state.lang, o);
+  const field = el("div", { className: "field" });
+  field.dataset.key = o.key;
+
+  if (o.type === "toggle") {
+    const box = el("input", { type: "checkbox", id, checked: val(o.key) });
+    box.addEventListener("change", () => setValue(o.key, box.checked));
+    field.append(el("label", { className: "check", htmlFor: id }, box, label));
+  } else if (o.type === "range") {
+    const num = el("input", { type: "number", id, min: o.min, max: o.max, value: val(o.key) });
+    const slider = el("input", { type: "range", min: o.min, max: o.max, value: val(o.key), tabIndex: -1 });
+    slider.setAttribute("aria-hidden", "true");
+    const apply = (raw) => {
+      const n = Math.min(o.max, Math.max(o.min, Math.round(Number(raw))));
+      if (raw === "" || !Number.isFinite(n)) return;
+      num.value = slider.value = n;
+      setValue(o.key, n);
+    };
+    num.addEventListener("input", () => apply(num.value));
+    slider.addEventListener("input", () => apply(slider.value));
+    field.append(
+      el("label", { htmlFor: id, textContent: label }),
+      el("div", { className: "rangebox" }, slider, num),
+      el("span", { className: "hint inline", textContent: t("range_hint", { min: o.min, max: o.max }) }),
+    );
+  } else if (o.type === "choice") {
+    const sel = el("select", { id }, ...o.choices.map((c) => el("option", { value: c, textContent: choiceLabel(state.lang, o, c) })));
+    sel.value = val(o.key);
+    sel.addEventListener("change", () => setValue(o.key, sel.value));
+    field.append(el("label", { htmlFor: id, textContent: label }), sel);
+  } else if (o.type === "set") {
+    field.append(el("span", { className: "label", id: `${id}-label`, textContent: label }), picker(o, id));
+    return field;
+  }
+  if (doc) field.append(el("p", { className: "hint", textContent: doc }));
+  return field;
+}
+
+/* ---------- advancement picker ---------- */
+
+function iconImg(id, cls = "") {
+  const name = id.split(":")[1];
+  const img = el("img", { className: cls, alt: "", loading: "lazy", decoding: "async", width: 32, height: 32 });
+  const sources = [`${ICON_BASE}/items/${name}.png`, `${ICON_BASE}/blocks/${name}.png`];
+  let i = 0;
+  img.src = sources[i];
+  img.addEventListener("error", () => {
+    if (++i < sources.length) img.src = sources[i];
+    else img.replaceWith(el("span", { className: `fb ${cls}`, textContent: name[0].toUpperCase() }));
+  });
+  return img;
+}
+
+// shortcut: same rules as create_bacap_locations in apworld/minecraft/__init__.py, keep them in sync
+function offReason(a) {
+  if (a.tab === "statistics" && !val("bacap_statistics")) return "tab_off_stats";
+  if ((a.tab === "challenges" || a.name === "Super Challenges Milestone") && !val("bacap_super_challenges"))
+    return "tab_off_super";
+  return null;
+}
+
+function picker(o, id) {
+  const advs = data.advancements;
+  const removed = new Set(val(o.key));
+  let active = data.tabs[0].id;
+  let query = "";
+
+  const commit = () => setValue(o.key, advs.filter((a) => removed.has(a.name)).map((a) => a.name));
+  const flip = (list, out) => {
+    list.forEach((a) => (out ? removed.add(a.name) : removed.delete(a.name)));
+    commit();
+  };
+
+  const search = el("input", { type: "search", id, placeholder: t("picker_filter") });
+  search.setAttribute("aria-labelledby", `${id}-label`);
+  const count = el("span", { className: "count", role: "status" });
+  const challengeBtn = el("button", { type: "button" });
+  const clearBtn = el("button", { type: "button", textContent: t("picker_clear") });
+  const tabs = el("div", { className: "tabs", role: "tablist" });
+  const notice = el("p", { className: "notice" });
+  const tabBtn = el("button", { type: "button", className: "tabaction" });
+  const grid = el("div", { className: "grid" });
+  const legend = el("div", { className: "legend" },
+    ...["task", "goal", "challenge"].map((f) => el("span", {}, el("i", { className: `swatch frame-${f}` }), t(`legend_${f}`))),
+    el("span", {}, el("i", { className: "swatch removed" }), t("legend_removed")));
+
+  const inTab = (tab) => advs.filter((a) => a.tab === tab);
+  const challenges = advs.filter((a) => a.frame === "challenge");
+  const allOut = (list) => list.every((a) => removed.has(a.name));
+
+  function tile(a) {
+    const off = offReason(a);
+    const out = removed.has(a.name) || !!off;
+    const b = el("button", { type: "button", className: `tile${out ? " out" : ""}${off ? " off" : ""}` });
+    b.title = `${a.name}\n${a.desc}`;
+    b.setAttribute("aria-pressed", String(out));
+    b.setAttribute("aria-label", `${a.name}, ${t(out ? "tile_removed" : "tile_kept")}`);
+    b.append(el("span", { className: `ico frame-${a.frame}` }, iconImg(a.icon)), el("span", { className: "cap", textContent: a.name }));
+    if (!off) b.addEventListener("click", () => flip([a], !removed.has(a.name)));
+    else b.setAttribute("aria-disabled", "true");
+    return b;
+  }
+
+  function draw() {
+    const q = query.trim().toLowerCase();
+    // tabs
+    tabs.replaceChildren(...data.tabs.map((tab) => {
+      const list = inTab(tab.id);
+      const n = list.filter((a) => removed.has(a.name)).length;
+      const b = el("button", { type: "button", className: "tab", role: "tab" },
+        iconImg(tab.icon, "tabico"), el("span", { textContent: tab.id === "bacap" ? "BACAP" : tab.title }));
+      if (n) b.append(el("span", { className: "badge", textContent: n }));
+      b.setAttribute("aria-selected", String(!q && tab.id === active));
+      b.addEventListener("click", () => { active = tab.id; search.value = query = ""; draw(); });
+      return b;
+    }));
+    // grid
+    const shown = q
+      ? advs.filter((a) => a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q)).slice(0, 300)
+      : inTab(active);
+    grid.replaceChildren(...(shown.length ? shown.map(tile) : [el("p", { className: "empty", textContent: t("no_results") })]));
+    // tab notice and action
+    const tabList = inTab(active);
+    const reason = !q && tabList.every((a) => offReason(a)) ? offReason(tabList[0]) : null;
+    notice.hidden = !reason;
+    notice.textContent = reason ? t(reason) : "";
+    tabBtn.hidden = !!q || !!reason;
+    tabBtn.textContent = allOut(inTab(active)) ? t("tab_restore") : t("tab_remove");
+    // toolbar
+    count.textContent = t("picker_excluded", { n: removed.size });
+    challengeBtn.textContent = allOut(challenges) ? t("picker_back_challenge") : t("picker_no_challenge");
+  }
+
+  search.addEventListener("input", () => { query = search.value; draw(); });
+  clearBtn.addEventListener("click", () => { removed.clear(); commit(); });
+  challengeBtn.addEventListener("click", () => flip(challenges, !allOut(challenges)));
+  tabBtn.addEventListener("click", () => flip(inTab(active), !allOut(inTab(active))));
+  refreshers.push(draw);
+
+  draw();
+  return el("div", { className: "picker" },
+    el("p", { className: "hint", textContent: t("picker_help") }),
+    el("div", { className: "toolbar" }, search, count, challengeBtn, clearBtn),
+    tabs, el("div", { className: "tabbar" }, notice, tabBtn), grid, legend);
+}
+
+/* ---------- page ---------- */
+
+function applyStatic() {
+  document.documentElement.lang = state.lang;
+  document.querySelectorAll("[data-i18n]").forEach((n) => (n.textContent = t(n.dataset.i18n)));
+  $("#lang").replaceChildren(...Object.entries(LANGS).map(([code, name]) => {
+    const b = el("button", { type: "button", textContent: name, lang: code });
+    b.setAttribute("aria-pressed", String(code === state.lang));
+    b.addEventListener("click", () => { state.lang = code; localStorage.setItem("lang", code); renderAll(); });
+    return b;
+  }));
+  $("#presets").replaceChildren(...Object.keys(PRESETS).map((k) => {
+    const b = el("button", { type: "button", textContent: t(k) });
+    b.addEventListener("click", () => { state.values = { ...PRESETS[k] }; renderAll(); });
+    return b;
+  }));
+}
+
+function renderAll() {
+  t = makeT(state.lang);
+  refreshers.length = 0;
+  applyStatic();
   const root = $("#groups");
   root.replaceChildren();
   for (const g of ORDER) {
     const opts = data.options.filter((o) => o.group === g);
     if (!opts.length) continue;
-    const fs = el("fieldset", { className: "card" }, el("legend", { textContent: g }));
+    const fs = el("fieldset", { className: "card", id: `group-${g}` }, el("legend", { textContent: t(`group_${g}`) }));
     opts.forEach((o) => fs.append(control(o)));
+    if (g === "BACAP") fs.append(el("p", { className: "notice off-note", textContent: t("bacap_off") }));
     root.append(fs);
   }
+  refreshers.push(() => {
+    const on = val("include_bacap");
+    document.querySelectorAll("#group-BACAP .field").forEach((f) => {
+      const dim = f.dataset.key !== "include_bacap" && !on;
+      f.classList.toggle("dim", dim);
+      f.inert = dim;
+    });
+    $("#group-BACAP .off-note").hidden = on;
+  });
+  refresh();
 }
 
 function flash(msg) {
@@ -106,22 +253,28 @@ function flash(msg) {
 }
 
 async function main() {
-  data = await (await fetch("options.json")).json();
-  build();
-  render();
-  $("#name").addEventListener("input", render);
-  $("#description").addEventListener("input", render);
-  $("#reset").addEventListener("click", () => { state.values = {}; build(); render(); flash("Reset to defaults"); });
+  state.lang = pickLang();
+  t = makeT(state.lang);
+  try {
+    data = await (await fetch("options.json")).json();
+  } catch (e) {
+    $("#output").textContent = t("load_error", { msg: e.message });
+    return;
+  }
+  renderAll();
+  $("#name").addEventListener("input", refresh);
+  $("#description").addEventListener("input", refresh);
+  $("#reset").addEventListener("click", () => { state.values = {}; renderAll(); flash(t("reset_done")); });
   $("#copy").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(render()); flash("Copied"); }
-    catch { flash("Copy failed, select the text instead"); }
+    try { await navigator.clipboard.writeText(yamlText()); flash(t("copied")); }
+    catch { flash(t("copy_failed")); }
   });
   $("#download").addEventListener("click", () => {
     const file = (($("#name").value.trim() || "Player").replace(/[^\w.-]+/g, "_")) + ".yaml";
-    const a = el("a", { href: URL.createObjectURL(new Blob([render()], { type: "text/yaml" })), download: file });
+    const a = el("a", { href: URL.createObjectURL(new Blob([yamlText()], { type: "text/yaml" })), download: file });
     a.click();
     URL.revokeObjectURL(a.href);
   });
 }
 
-main().catch((e) => { $("#output").textContent = `Could not load the options: ${e.message}`; });
+main();
