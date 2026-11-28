@@ -7,6 +7,7 @@ import gg.archipelago.aprandomizer.SlotData;
 import gg.archipelago.aprandomizer.common.Utils.Utils;
 import gg.archipelago.aprandomizer.managers.itemmanager.ItemManager;
 import io.github.archipelagomw.ClientStatus;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -39,6 +40,17 @@ public class StartCommand {
                 Commands.literal("forcestart") //base slash command is "start"
                         .executes(context -> Start(context, true))
         );
+    }
+
+    // BACAP tab roots normally unlock during play; unlock them all at start. Vanilla roots are AP locations, left alone.
+    private static void unlockBacapTabs(MinecraftServer server, ServerPlayer player) {
+        for (AdvancementHolder holder : server.getAdvancements().getAllAdvancements()) {
+            Identifier id = holder.id();
+            if (!id.getNamespace().equals("blazeandcave") || !id.getPath().endsWith("/root")) continue;
+            for (String criterion : player.getAdvancements().getOrStartProgress(holder).getRemainingCriteria()) {
+                player.getAdvancements().award(holder, criterion);
+            }
+        }
     }
 
     private static int Start(CommandContext<CommandSourceStack> commandSourceCommandContext, boolean force) {
@@ -85,6 +97,7 @@ public class StartCommand {
                 // 18, not 20: a full bar at spawn instantly grants BACAP's full-hunger advancement
                 player.getFoodData().setFoodLevel(18);
                 player.setHealth(20);
+                unlockBacapTabs(server, player);
                 player.getInventory().clearContent();
                 player.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
                 player.teleportTo(spawn.getX(), spawn.getY(), spawn.getZ());

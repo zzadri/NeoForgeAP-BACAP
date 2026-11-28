@@ -20,6 +20,8 @@ Tested alone, on one player. Multi-player games and the BACAP progression mode w
 - AP events used to be handled on the websocket thread, which awarded advancements outside the server thread.
   With BACAP's reward functions this crashed the server (`ConcurrentModificationException`). The handlers now run on the server thread.
 - `/start` sets the food bar to 18 instead of 20. A full bar at spawn granted a BACAP advancement immediately.
+- `/start` unlocks the 12 BACAP tab roots (`blazeandcave:<tab>/root`), so every BACAP tab is visible from the start.
+  The vanilla roots are left alone because they are locations.
 
 The BACAP datapack itself is not included and is not modified. You install it in the world yourself.
 

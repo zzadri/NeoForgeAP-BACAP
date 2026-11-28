@@ -23,6 +23,8 @@ Testé en solo, avec un seul joueur. Les parties à plusieurs et le mode progres
   du serveur. Avec les fonctions de récompense de BACAP, le serveur plantait (`ConcurrentModificationException`).
   Les traitements s'exécutent maintenant sur le thread du serveur.
 - `/start` met la barre de nourriture à 18 au lieu de 20. Une barre pleine au spawn donnait tout de suite un advancement BACAP.
+- `/start` débloque les 12 racines d'onglets BACAP (`blazeandcave:<onglet>/root`), donc tous les onglets BACAP sont
+  visibles dès le départ. Les racines vanilla ne sont pas touchées, car ce sont des locations.
 
 Le datapack BACAP n'est pas inclus et n'est pas modifié. Tu l'installes toi-même dans le monde.
 
