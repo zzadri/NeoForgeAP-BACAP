@@ -46,6 +46,7 @@
         </div>
       </fieldset>
 
+      <p id="loading" class="hint" data-i18n="loading"></p>
       <div id="groups"></div>
     </form>
 
@@ -58,6 +59,14 @@
           <button type="button" id="reset" data-i18n="reset"></button>
         </div>
       </div>
+      <section class="summary" aria-labelledby="sumTitle">
+        <h2 id="sumTitle" data-i18n="summary"></h2>
+        <p id="sumtext"></p>
+        <div id="goalwarn" class="alert" role="status" hidden>
+          <p id="goalmsg"></p>
+          <button type="button" id="goalfix"></button>
+        </div>
+      </section>
       <pre id="output" tabindex="0"></pre>
       <p id="status" class="status" role="status" aria-live="polite"></p>
       <p class="hint" data-i18n="fixed_note"></p>

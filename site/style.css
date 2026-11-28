@@ -45,7 +45,7 @@ h1 .plus { color: var(--accent); }
 .lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); font-weight: 650; }
 
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 28px; padding-top: 26px; padding-bottom: 40px; align-items: start; }
-@media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+@media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
 
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin: 0 0 18px; padding: 6px 18px 14px; min-width: 0; }
 .card legend { padding: 0 8px; font-weight: 650; color: var(--accent); }
@@ -138,3 +138,42 @@ pre {
 .status { min-height: 1.4em; margin: 6px 0 0; color: var(--focus); font-size: 0.9rem; }
 .warn { color: var(--accent); }
 .foot { padding-bottom: 30px; color: var(--muted); font-size: 0.9rem; }
+
+/* touch targets of at least 44px */
+button, .check { min-height: 44px; }
+input[type="text"], input[type="number"], input[type="search"], select { min-height: 44px; }
+.row { min-height: 44px; }
+
+/* collapsible groups */
+details.card { padding: 0 18px; }
+details.card[open] { padding-bottom: 14px; }
+details.card > summary {
+  display: flex; align-items: center; min-height: 52px; cursor: pointer; font-weight: 650; color: var(--accent);
+}
+
+/* game summary and goal warning */
+.summary { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; margin: 0 0 12px; }
+.summary h2 { margin: 0 0 2px; font-size: 0.95rem; color: var(--muted); font-weight: 600; }
+.summary p { margin: 0; font-weight: 600; }
+.alert {
+  margin-top: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+.alert p { margin: 0 0 8px; font-weight: 500; font-size: 0.92rem; }
+
+/* narrow screens: actions stay reachable at the bottom, feedback shows as a toast */
+@media (max-width: 960px) {
+  body { padding-bottom: 84px; }
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0; padding: 10px 16px;
+    background: var(--panel); border-top: 1px solid var(--line); justify-content: center;
+  }
+  .bar h2 { display: none; }
+  .status:not(:empty) {
+    position: fixed; left: 16px; right: 16px; bottom: 84px; z-index: 21; margin: 0; padding: 10px 14px;
+    background: var(--panel); border: 1px solid var(--focus); border-radius: 8px;
+  }
+  .head { flex-direction: column-reverse; align-items: flex-end; }
+  .head > div:first-child { align-self: stretch; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }

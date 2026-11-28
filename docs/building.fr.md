@@ -49,6 +49,9 @@ Le jar et l'apworld sont ensuite reconstruits.
 `site/` est une page statique qui construit le YAML du joueur. Ses options sont lues dans `apworld/minecraft/Options.py`,
 donc la page suit l'apworld. `site/options.json` est généré et n'est pas versionné.
 
+Les choix sont conservés dans le navigateur (`localStorage`) entre deux visites, et la page avertit quand l'objectif dépasse le
+nombre d'advancements de la partie, car la génération échouerait avec « Game appears as unbeatable ».
+
 La page existe en anglais et en français. Les textes de l'interface et les textes français des options sont dans
 `site/i18n.js` ; les noms et descriptions d'advancements restent en anglais. La langue vient du navigateur, se change sur
 la page, ou se force avec `?lang=fr`.

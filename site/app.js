@@ -3,7 +3,8 @@ import { LANGS, makeT, optionText, choiceLabel } from "./i18n.js";
 
 // Item icons come from the PrismarineJS minecraft-assets repository (Mojang textures, hotlinked, not stored here).
 const ICON_BASE = "https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/master/data/26.1";
-const ORDER = ["Goal", "BACAP", "World", "Advancements", "Other"];
+const ORDER = ["BACAP", "Goal", "World", "Advancements", "Other"];
+const COLLAPSED = new Set(["World", "Advancements", "Other"]); // rarely changed, closed by default
 const PRESETS = {
   preset_vanilla: { include_bacap: false },
   preset_bacap: { include_bacap: true },
@@ -41,6 +42,57 @@ function setValue(key, v) {
 function refresh() {
   $("#output").textContent = yamlText();
   refreshers.forEach((fn) => fn());
+  updateSummary();
+  save();
+}
+
+// Locations in the generated game. Vanilla ones are the goal maximum minus the BACAP list.
+function counts() {
+  const vanilla = opt("advancement_goal").max - data.advancements.length;
+  const removed = new Set(val("bacap_excluded"));
+  const bacap = val("include_bacap")
+    ? data.advancements.filter((a) => !removed.has(a.name) && !offReason(a)).length : 0;
+  return { vanilla, bacap, total: vanilla + bacap };
+}
+
+function updateSummary() {
+  const { vanilla, bacap, total } = counts();
+  const goal = val("advancement_goal");
+  $("#sumtext").textContent = [
+    t("sum_vanilla", { n: vanilla }),
+    val("include_bacap") ? t("sum_bacap", { n: bacap }) : null,
+    t("sum_total", { n: total }),
+    t("sum_goal", { n: goal }),
+  ].filter(Boolean).join(" · ");
+  // a goal above the location count makes generation fail ("Game appears as unbeatable")
+  $("#goalwarn").hidden = goal <= total;
+  $("#goalmsg").textContent = t("goal_warn", { goal, total });
+  $("#goalfix").textContent = t("goal_fix", { total });
+}
+
+function save() {
+  try {
+    localStorage.setItem("opts", JSON.stringify({
+      values: state.values, name: $("#name").value, description: $("#description").value,
+    }));
+  } catch { /* storage unavailable, nothing to keep */ }
+}
+
+// Restores saved choices, dropping anything the current options no longer accept.
+function load() {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem("opts") || "null"); } catch { return; }
+  if (!saved || typeof saved.values !== "object") return;
+  for (const o of data.options) {
+    const v = saved.values[o.key];
+    if (v === undefined) continue;
+    if (o.type === "toggle" && typeof v === "boolean") state.values[o.key] = v;
+    else if (o.type === "range" && Number.isInteger(v) && v >= o.min && v <= o.max) state.values[o.key] = v;
+    else if (o.type === "choice" && o.choices.includes(v)) state.values[o.key] = v;
+    else if (o.type === "set" && Array.isArray(v)) state.values[o.key] = v.filter((x) => o.values.includes(x));
+  }
+  if (typeof saved.name === "string") $("#name").value = saved.name.slice(0, 16);
+  if (typeof saved.description === "string") $("#description").value = saved.description;
 }
 
 function yamlText() {
@@ -230,7 +282,9 @@ function renderAll() {
   for (const g of ORDER) {
     const opts = data.options.filter((o) => o.group === g);
     if (!opts.length) continue;
-    const fs = el("fieldset", { className: "card", id: `group-${g}` }, el("legend", { textContent: t(`group_${g}`) }));
+    const fs = COLLAPSED.has(g)
+      ? el("details", { className: "card", id: `group-${g}` }, el("summary", { textContent: t(`group_${g}`) }))
+      : el("fieldset", { className: "card", id: `group-${g}` }, el("legend", { textContent: t(`group_${g}`) }));
     opts.forEach((o) => fs.append(control(o)));
     if (g === "BACAP") fs.append(el("p", { className: "notice off-note", textContent: t("bacap_off") }));
     root.append(fs);
@@ -247,9 +301,9 @@ function renderAll() {
   refresh();
 }
 
-function flash(msg) {
+function flash(msg, ms = 2500) {
   $("#status").textContent = msg;
-  setTimeout(() => ($("#status").textContent = ""), 2500);
+  setTimeout(() => ($("#status").textContent = ""), ms);
 }
 
 async function main() {
@@ -261,10 +315,18 @@ async function main() {
     $("#output").textContent = t("load_error", { msg: e.message });
     return;
   }
+  load();
   renderAll();
+  $("#loading").remove();
   $("#name").addEventListener("input", refresh);
   $("#description").addEventListener("input", refresh);
-  $("#reset").addEventListener("click", () => { state.values = {}; renderAll(); flash(t("reset_done")); });
+  $("#goalfix").addEventListener("click", () => { state.values.advancement_goal = counts().total; renderAll(); });
+  $("#reset").addEventListener("click", () => {
+    if (Object.keys(state.values).length && !confirm(t("reset_confirm"))) return;
+    state.values = {};
+    renderAll();
+    flash(t("reset_done"));
+  });
   $("#copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(yamlText()); flash(t("copied")); }
     catch { flash(t("copy_failed")); }
@@ -274,6 +336,7 @@ async function main() {
     const a = el("a", { href: URL.createObjectURL(new Blob([yamlText()], { type: "text/yaml" })), download: file });
     a.click();
     URL.revokeObjectURL(a.href);
+    flash(t("downloaded"), 7000);
   });
 }
 
