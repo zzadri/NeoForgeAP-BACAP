@@ -63,7 +63,7 @@ Toutes les options se placent sous `Minecraft:`. Les options non listées ici ne
 | `bacap_statistics` | `true` | Inclut l'onglet Statistiques (longs grinds : distance à pied, en wagonnet...). |
 | `bacap_super_challenges` | `false` | Inclut l'onglet Super Challenges (`All the Items!`, `A Million Blocks Away`...) et le `Super Challenges Milestone`. |
 | `bacap_excluded` | vide | Noms d'advancements à retirer. Un nom porté par deux advancements se termine par son onglet, par exemple `Time to Mine! (bacap)`. |
-| `bacap_progression` | `false` | Autorise des items de progression sur les locations BACAP. Voir les notes plus bas. |
+| `bacap_progression` | `false` | Autorise des items de progression sur les locations BACAP. La logique est approximative (onglet et type seulement) et un blocage est possible. Seule la génération a été testée. |
 | `advancement_goal` | `40` | Le maximum est maintenant 1245 (138 plus toutes les locations BACAP). |
 
 Exemple pour une courte partie de test :
@@ -78,42 +78,6 @@ Minecraft:
 ```
 
 Avec les valeurs par défaut et `include_bacap: true`, le pool est de 138 locations vanilla et 1066 locations BACAP.
-
-## Partie en solo
-
-1. Le YAML va dans `Players/` et `ArchipelagoGenerate` est lancé.
-2. `ArchipelagoServer` démarre sur le zip généré.
-3. Le fichier `.apmc` est ouvert avec le Minecraft Client, qui installe et démarre le serveur.
-4. Le zip BACAP va dans le dossier `datapacks` du monde, suivi d'un redémarrage du serveur si le monde existait déjà.
-5. Minecraft 26.2 rejoint le serveur et `/start` est exécuté.
-
-Si le `.apmc` ne contient pas d'adresse de serveur, `/connect <adresse> <port>` dans la console du serveur connecte le mod.
-
-## Notes et limites
-
-- Les locations BACAP ne contiennent que des items inutiles ou utiles, sauf si `bacap_progression` est activé, donc la
-  partie reste finissable. Avec `bacap_progression: true`, la logique est approximative (onglet et type seulement : les
-  advancements qui ne sont pas des tâches demandent du fer) et un blocage est possible. Seule la génération a été testée
-  dans ce mode.
-- Le mod ne connaît pas les exclusions du YAML. Un advancement exclu accompli quand même fait monter le compteur
-  d'objectif dans le mod, mais n'envoie rien au serveur.
-- Beaucoup d'items arrivent d'un coup quand beaucoup d'advancements sont validés ensemble. Après la correction des
-  threads, cela n'a pas planté pendant les tests, mais de très gros lots n'ont pas été testés.
-- Les IDs correspondent à la position du chemin de l'advancement dans l'ordre alphabétique, à partir de 1000. Ils sont
-  stables pour une version de BACAP. Une autre version les décale et casse les seeds générées avant.
-- Quatre advancements de l'onglet `technical` de BACAP (détecteurs de triche) et les racines d'onglets ne sont pas des locations.
-
-## Contenu du dépôt
-
-| Chemin | Contenu |
-|---|---|
-| `src/` | Le mod. Les changements sont dans `AdvancementManager`, `APLocations` et `StartCommand`. |
-| `src/main/resources/bacap_ids.json` | Clé de location vers ID Archipelago. Généré. |
-| `src/main/resources/data/aprandomizer/aprandomizer/archipelago_location/bacap/` | Une entrée de registre par location BACAP. Généré. |
-| `apworld/minecraft/` | L'apworld Minecraft modifié. `data/bacap.json` est généré. |
-| `tools/gen_bacap.py` | Génère les fichiers marqués « généré » à partir d'un zip BACAP. |
-| `.github/workflows/release.yml` | Construit les fichiers de release quand un tag `v*` est poussé. |
-| `docs/` | Compilation depuis les sources, changement de version de BACAP. |
 
 ## Crédits et licence
 

@@ -60,7 +60,7 @@ All options go under `Minecraft:`. Options not listed here are unchanged from up
 | `bacap_statistics` | `true` | Includes the Statistics tab (long grinds such as walking or minecart distance). |
 | `bacap_super_challenges` | `false` | Includes the Super Challenges tab (`All the Items!`, `A Million Blocks Away`, ...) and the `Super Challenges Milestone`. |
 | `bacap_excluded` | empty | Advancement names to remove. A name shared by two advancements ends with its tab, for example `Time to Mine! (bacap)`. |
-| `bacap_progression` | `false` | Allows progression items on BACAP locations. See the notes below. |
+| `bacap_progression` | `false` | Allows progression items on BACAP locations. The logic is rough (tab and frame only) and a softlock is possible. Only generation was tested. |
 | `advancement_goal` | `40` | The maximum is now 1245 (138 plus all BACAP locations). |
 
 Example for a short test game:
@@ -75,41 +75,6 @@ Minecraft:
 ```
 
 With the defaults and `include_bacap: true`, the pool is 138 vanilla and 1066 BACAP locations.
-
-## Solo game
-
-1. The YAML goes in `Players/` and `ArchipelagoGenerate` runs.
-2. `ArchipelagoServer` starts on the generated zip.
-3. The `.apmc` file is opened with the Minecraft Client, which installs and starts the server.
-4. The BACAP zip goes in the world's `datapacks` folder, followed by a server restart if the world already existed.
-5. Minecraft 26.2 joins the server and `/start` is run.
-
-If the `.apmc` holds no server address, `/connect <address> <port>` on the server console connects the mod.
-
-## Notes and limits
-
-- BACAP locations only hold junk and useful items unless `bacap_progression` is on, so the game stays beatable.
-  With `bacap_progression: true` the logic is rough (tab and frame only: advancements that are not tasks need iron) and a
-  softlock is possible. Only generation was tested in that mode.
-- The mod does not know the YAML exclusions. An excluded advancement completed anyway raises the goal counter in the mod
-  but sends nothing to the server.
-- Many items arrive at once when many advancements are completed together. After the threading fix this did not crash in
-  testing, but very large batches were not tested.
-- IDs are the position of the advancement path in alphabetical order, starting at 1000. They are stable for one BACAP
-  version. Another version shifts them and breaks seeds generated before.
-- Four advancements in BACAP's `technical` tab (cheat detectors) and the tab roots are not locations.
-
-## Repository layout
-
-| Path | Content |
-|---|---|
-| `src/` | The mod. Changes are in `AdvancementManager`, `APLocations` and `StartCommand`. |
-| `src/main/resources/bacap_ids.json` | Location key to Archipelago ID. Generated. |
-| `src/main/resources/data/aprandomizer/aprandomizer/archipelago_location/bacap/` | One registry entry per BACAP location. Generated. |
-| `apworld/minecraft/` | The modified Minecraft apworld. `data/bacap.json` is generated. |
-| `tools/gen_bacap.py` | Generates the files marked "generated" from a BACAP zip. |
-| `.github/workflows/release.yml` | Builds the release files when a `v*` tag is pushed. |
-| `docs/` | Building from source, changing the BACAP version. |
 
 ## Credits and license
 
