@@ -46,23 +46,32 @@ Le jar et l'apworld sont ensuite reconstruits.
 
 ## La page des options
 
-`site/` est une page statique qui construit le YAML du joueur. Ses options sont lues dans `apworld/minecraft/Options.py`,
-donc la page suit l'apworld. `site/options.json` est généré et n'est pas versionné.
+`site/` est une page statique qui construit le YAML du joueur, dans l'esprit des écrans du jeu : un menu latéral avec une
+section à la fois, un sélecteur d'advancements en plein écran, et une barre basse avec le résumé de la partie et les
+actions. Ses options sont lues dans `apworld/minecraft/Options.py`, donc la page suit l'apworld. `site/options.json` est
+généré et n'est pas versionné.
 
-Les choix sont conservés dans le navigateur (`localStorage`) entre deux visites, et la page avertit quand l'objectif dépasse le
-nombre d'advancements de la partie, car la génération échouerait avec « Game appears as unbeatable ».
+Le sélecteur dessine chaque onglet BACAP sous forme d'arbre. Les lignes relient un advancement à celui qu'il débloque
+(le parent le plus proche qui est une location, calculé par `tools/gen_bacap.py`), et le cadre indique le type : carré
+pour une tâche, arrondi pour un objectif, étoile pour un challenge. L'onglet Super Challenges s'ouvre derrière un
+avertissement de contenu et ses advancements portent un badge d'avertissement, car ils sont extrêmement longs ou presque
+impossibles.
+
+Les choix sont conservés dans le navigateur (`localStorage`) entre deux visites. La page avertit quand l'objectif dépasse
+le nombre d'advancements de la partie, car la génération échouerait avec « Game appears as unbeatable ».
 
 La page existe en anglais et en français. Les textes de l'interface et les textes français des options sont dans
 `site/i18n.js` ; les noms et descriptions d'advancements restent en anglais. La langue vient du navigateur, se change sur
 la page, ou se force avec `?lang=fr`.
 
-Le sélecteur d'advancements montre chaque advancement comme une tuile avec l'icône de son item, prise dans le dépôt
-[PrismarineJS/minecraft-assets](https://github.com/PrismarineJS/minecraft-assets) (textures 26.1, chargées depuis
-`raw.githubusercontent.com`, rien n'est stocké ici). Les items absents de ce dépôt affichent leur première lettre. Les
-icônes et descriptions viennent du zip BACAP via `tools/gen_bacap.py`.
+Les icônes d'items sont chargées depuis le dépôt [PrismarineJS/minecraft-assets](https://github.com/PrismarineJS/minecraft-assets)
+(textures 26.1, depuis `raw.githubusercontent.com`, rien n'est stocké ici). `site/icons.json` indique l'image de chaque
+icône ; il est construit par `tools/gen_icon_index.py` (réseau nécessaire) et doit être reconstruit quand les icônes
+changent. Environ 90 % des icônes ont une image, les autres affichent un carré neutre. La police pixel est Pixelify
+Sans, sous licence SIL Open Font License (`site/fonts/OFL.txt`), servie par le site lui-même.
 
-Pour la prévisualiser en local et lancer les contrôles (chaque option traduite, chaque advancement avec une icône et un
-onglet) :
+Pour la prévisualiser en local et lancer les contrôles (chaque option traduite, chaque advancement avec une icône, un
+onglet et un parent valide) :
 
 ```
 python3 -I tools/gen_site_data.py "$PWD"

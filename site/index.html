@@ -5,77 +5,52 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Minecraft + BACAP · Player options</title>
   <meta name="description" content="YAML generator for the Archipelago Minecraft randomizer with BlazeandCave's Advancements Pack locations.">
+  <link rel="preload" href="fonts/PixelifySans.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="top">
-    <div class="wrap head">
-      <div>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
         <h1>Minecraft <span class="plus">+</span> BACAP</h1>
         <p id="subtitle" data-i18n="subtitle"></p>
-        <ol class="steps">
-          <li data-i18n="step1"></li>
-          <li data-i18n="step2"></li>
-          <li data-i18n="step3"></li>
-        </ol>
       </div>
       <div id="lang" class="lang" role="group" aria-label="Language"></div>
-    </div>
-  </header>
+    </header>
 
-  <main class="wrap layout">
-    <form id="form" autocomplete="off" onsubmit="return false">
+    <nav id="nav" class="nav"></nav>
+
+    <main id="panel" class="panel" tabindex="-1">
       <noscript><p class="warn">This page needs JavaScript to build the YAML file.</p></noscript>
-
-      <fieldset class="card" id="quick">
-        <legend data-i18n="quick"></legend>
-        <div id="presets" class="presets"></div>
-      </fieldset>
-
-      <fieldset class="card" id="player">
-        <legend data-i18n="player"></legend>
-        <div class="field">
-          <label for="name" data-i18n="name"></label>
-          <input id="name" type="text" maxlength="16" value="Player">
-          <p class="hint" data-i18n="name_hint"></p>
-        </div>
-        <div class="field">
-          <label for="description" data-i18n="description"></label>
-          <input id="description" type="text" value="">
-          <p class="hint" data-i18n="description_hint"></p>
-        </div>
-      </fieldset>
-
       <p id="loading" class="hint" data-i18n="loading"></p>
-      <div id="groups"></div>
-    </form>
+    </main>
 
-    <aside class="preview" aria-labelledby="yamlTitle">
-      <div class="bar">
-        <h2 id="yamlTitle" data-i18n="yaml"></h2>
+    <footer class="dock">
+      <div id="goalwarn" class="alert" role="status" hidden>
+        <span id="goalmsg"></span>
+        <button type="button" id="goalfix"></button>
+      </div>
+      <div class="dockrow">
+        <p id="sumtext" class="sumtext"></p>
         <div class="actions">
+          <button type="button" id="viewyaml" aria-expanded="false" aria-controls="drawer" data-i18n="view_yaml"></button>
           <button type="button" id="copy" data-i18n="copy"></button>
-          <button type="button" id="download" class="primary" data-i18n="download"></button>
           <button type="button" id="reset" data-i18n="reset"></button>
+          <button type="button" id="download" class="primary" data-i18n="download"></button>
         </div>
       </div>
-      <section class="summary" aria-labelledby="sumTitle">
-        <h2 id="sumTitle" data-i18n="summary"></h2>
-        <p id="sumtext"></p>
-        <div id="goalwarn" class="alert" role="status" hidden>
-          <p id="goalmsg"></p>
-          <button type="button" id="goalfix"></button>
-        </div>
-      </section>
-      <pre id="output" tabindex="0"></pre>
       <p id="status" class="status" role="status" aria-live="polite"></p>
-      <p class="hint" data-i18n="fixed_note"></p>
-    </aside>
-  </main>
+    </footer>
+  </div>
 
-  <footer class="wrap foot">
-    <a href="https://github.com/zzadri/NeoForgeAP-BACAP" data-i18n="source"></a>
-  </footer>
+  <aside id="drawer" class="drawer" aria-labelledby="yamlTitle" hidden>
+    <div class="drawerbar">
+      <h2 id="yamlTitle" data-i18n="yaml"></h2>
+      <button type="button" id="closeyaml" data-i18n="close"></button>
+    </div>
+    <pre id="output" tabindex="0"></pre>
+    <p class="hint" data-i18n="fixed_note"></p>
+  </aside>
 
   <script type="module" src="app.js"></script>
 </body>

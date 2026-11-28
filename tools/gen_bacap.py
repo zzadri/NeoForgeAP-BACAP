@@ -79,6 +79,20 @@ def main(zip_path, mod_root, ap_data):
         used.add(name)
         e["name"] = name
 
+    # tree links for the options page: nearest ancestor that is a location of the same tab, else None (tab root).
+    # The walk goes through advancements that are not locations (duplicates, technical, tab roots).
+    parents = {}
+    for name in z.namelist():
+        if name.startswith(PREFIX) and name.endswith(".json"):
+            p = json.loads(z.read(name).decode("utf-8-sig")).get("parent") or ""
+            parents[name[len(PREFIX):-len(".json")]] = p[len("blazeandcave:"):] if p.startswith("blazeandcave:") else None
+    by_path = {e["path"]: e for e in entries}
+    for e in entries:
+        p, hops = parents.get(e["path"]), 0
+        while p is not None and p not in by_path and hops < 50:
+            p, hops = parents.get(p), hops + 1
+        e["parent"] = by_path[p]["name"] if p in by_path and by_path[p]["category"] == e["category"] else None
+
     # mod: one registry entry per location + id table
     out = Path(mod_root) / "src/main/resources"
     loc_dir = out / "data/aprandomizer/aprandomizer/archipelago_location/bacap"
@@ -90,7 +104,7 @@ def main(zip_path, mod_root, ap_data):
 
     # apworld
     (Path(ap_data) / "bacap.json").write_text(json.dumps(
-        [{k: e[k] for k in ("id", "name", "category", "frame", "icon", "desc")} for e in entries],
+        [{k: e[k] for k in ("id", "name", "category", "frame", "icon", "desc", "parent")} for e in entries],
         indent=1, ensure_ascii=False), encoding="utf-8")
 
     # tabs: title and icon come from each tab's root advancement

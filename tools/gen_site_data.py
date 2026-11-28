@@ -85,7 +85,8 @@ def main(root):
         options.append(o)
 
     tabs = json.loads((root / "apworld/minecraft/data/bacap_tabs.json").read_text(encoding="utf-8"))
-    advancements = [{"name": e["name"], "tab": e["category"], "frame": e["frame"], "icon": e["icon"], "desc": e["desc"]}
+    advancements = [{"name": e["name"], "tab": e["category"], "frame": e["frame"], "icon": e["icon"], "desc": e["desc"],
+                     "parent": e["parent"]}
                     for e in bacap]
     out = root / "site/options.json"
     out.parent.mkdir(exist_ok=True)
