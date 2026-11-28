@@ -82,7 +82,8 @@ public class StartCommand {
         overworld.getGameRules().set(GameRules.BLOCK_DROPS, true, server);
         server.execute(() -> {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                player.getFoodData().eat(20, 20);
+                // 18, not 20: a full bar at spawn instantly grants BACAP's full-hunger advancement
+                player.getFoodData().setFoodLevel(18);
                 player.setHealth(20);
                 player.getInventory().clearContent();
                 player.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));

@@ -152,7 +152,7 @@ public class APLocations {
     public static final ResourceKey<APLocation> VANILLA_ADVENTURE_SPEAR_MANY_MOBS = id("vanilla/adventure/spear_many_mobs");
     //26.2 "Chaos Cubed" advancements
     public static final ResourceKey<APLocation> VANILLA_HUSBANDRY_UH_OH = id("vanilla/husbandry/uh_oh");
-    private static ResourceKey<APLocation> id(String name) {
+    public static ResourceKey<APLocation> id(String name) {
         return ResourceKey.create(APRegistries.ARCHIPELAGO_LOCATION, Identifier.fromNamespaceAndPath(APRandomizer.MODID, name));
     }
 
