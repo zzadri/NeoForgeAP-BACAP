@@ -1,0 +1,49 @@
+# Building from source
+
+[Français](building.fr.md)
+
+Releases already contain the jar and the apworld. This page covers building them locally and changing the BACAP version.
+
+## The mod
+
+The jar needs a JDK 25 toolchain. Gradle downloads it by itself, so any recent JDK can start Gradle.
+
+```
+./gradlew build
+```
+
+The jar is written to `build/libs/aprandomizer-<version>.jar`. The version comes from `mod_version` in `gradle.properties`.
+
+## The apworld
+
+```
+cd apworld
+zip -r minecraft.apworld minecraft -x "*__pycache__*"
+```
+
+The resulting `minecraft.apworld` is installed from the Archipelago Launcher ("Install APWorld").
+
+The mod and the apworld have to come from the same state of the repository, because `data/bacap.json` in the apworld and
+`bacap_ids.json` in the mod hold the same IDs.
+
+## Changing the BACAP version
+
+Location IDs, registry entries and the apworld location list are generated from a BACAP zip:
+
+```
+python3 -I tools/gen_bacap.py <BACAP zip> <this repo> apworld/minecraft/data
+```
+
+The old registry entries under `src/main/resources/data/aprandomizer/aprandomizer/archipelago_location/bacap/` have to be
+deleted first, otherwise advancements removed in the new version stay behind. The script also holds the `DUPLICATES` list
+of BACAP advancements dropped because the mod has its own with the same trigger.
+
+IDs are the position of the advancement path in alphabetical order, starting at 1000. A new BACAP version shifts them,
+so seeds generated before are no longer valid.
+
+Afterwards the jar and the apworld are rebuilt.
+
+## Publishing a release
+
+`.github/workflows/release.yml` runs when a tag starting with `v` is pushed. It builds the jar, zips the apworld and
+attaches both to a GitHub release. Pushing `v2.2.1-bacap.1` is enough; `git push --tags` would also push the upstream tags.
