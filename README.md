@@ -1,107 +1,143 @@
-# Minecraft Randomizer Setup Guide
+# Archipelago Minecraft + BlazeandCave's Advancements Pack
 
-NeoForge Rewrite by qixils (Lexi), coehlrich, MrRedstone54 (Red)
+[Français](README.fr.md)
 
-Original (Forge) Implementation by KonoTyran.
+A fork of [qixils/NeoForgeAP](https://github.com/qixils/NeoForgeAP) (the Archipelago Minecraft mod) that turns the
+advancements of [BlazeandCave's Advancements Pack](https://modrinth.com/datapack/blazeandcaves-advancements-pack)
+(BACAP) into Archipelago locations, next to the vanilla ones.
 
-## Required Software
+Branch `bacap` is based on upstream `mc/26.2`.
 
-- [Minecraft Java Edition](https://www.minecraft.net/en-us/store/minecraft-java-edition)
-- [Archipelago](https://github.com/ArchipelagoMW/Archipelago/releases)
-- [minecraft.apworld](https://github.com/qixils/NeoForgeAP/releases)
+Tested with: Minecraft 26.2, NeoForge 26.2.0.95, Archipelago 0.6.8, BACAP 1.21 (the Modrinth build for 26.2).
+Tested alone, on one player. Multi-player games and the BACAP progression mode were not played.
 
-## Configuring your YAML file
+## What changes compared to upstream
 
-### What is a YAML file and why do I need one?
+- 1107 BACAP advancements are locations, with IDs starting at 1000. The vanilla and mod locations (IDs 1 to 138) are unchanged.
+- New YAML options to include or drop BACAP, its statistics tab, its Super Challenges tab, or single advancements.
+- 11 BACAP advancements are dropped because the mod already has an advancement with the same trigger
+  (for example `Getting Wood`), which gave two checks for one action.
+- AP events used to be handled on the websocket thread, which awarded advancements outside the server thread.
+  With BACAP's reward functions this crashed the server (`ConcurrentModificationException`). The handlers now run on the server thread.
+- `/start` sets the food bar to 18 instead of 20. A full bar at spawn granted a BACAP advancement immediately.
 
-See the guide on setting up a basic YAML at the Archipelago setup
-guide: [Basic Multiworld Setup Guide](https://archipelago.gg/tutorial/Archipelago/setup/en)
+The BACAP datapack itself is not included and is not modified. You install it in the world yourself.
 
-### Where do I get a YAML file?
+## Repository layout
 
-You can generate an YAML file in the Archipelago Launcher. Simply open the Options Creator from the launcher,
-and select Minecraft from the bar on the left. Once you have made your YAML file, you can click "Export Options" to
-select where you want the YAML file to go.
+| Path | Content |
+|---|---|
+| `src/` | The mod. Changes are in `AdvancementManager`, `APLocations`, `StartCommand`. |
+| `src/main/resources/bacap_ids.json` | Location key to Archipelago ID, generated. |
+| `src/main/resources/data/aprandomizer/aprandomizer/archipelago_location/bacap/` | One registry entry per BACAP location, generated. |
+| `apworld/minecraft/` | The modified Minecraft apworld. `data/bacap.json` is generated. |
+| `tools/gen_bacap.py` | Generates the three items marked "generated" from a BACAP zip. |
 
-## Installing the Minecraft APWorld
+## Installation
 
-When you first download the APWorld, it will not be installed in the Archipelago Launcher. You must open the Archipelago
-Launcher, and click "Install APWorld". From there, select the downloaded Minecraft APWorld, and it should install itself.
-Restart the Archipelago Launcher, and it will appear under the Client Tab. It looks like a Minecraft book with gold text on the cover.
+You need all three parts. The mod and the apworld must come from the same build, because they share the IDs.
 
-### Updating the Minecraft APWorld
+### 1. The apworld
 
-Download the new APWorld, and reinstall it using the instructions above.
+Build it, then install it with the Archipelago Launcher ("Install APWorld"):
 
-## Joining a MultiWorld Game
+```
+cd apworld
+zip -r minecraft.apworld minecraft -x "*__pycache__*"
+```
 
-### Obtain Your Minecraft Data File
+If a `minecraft.apworld` already sits in your `worlds/` or `custom_worlds/` folder, replace it. A plain folder in
+`worlds/` was ignored in testing while an `.apworld` of the same game existed.
 
-When you join a multiworld game, you will be asked to provide your YAML file to whoever is hosting. The host also needs
-to install the Minecraft APWorld into their Archipelago Instance, or else it will not generate.
-**Only one YAML file needs to be submitted to the generator per Minecraft world regardless of how many players play on it.**
-You can have 10 people working together on the same world or just 1, but regardless you just need to submit one YAML file (per group).
+### 2. The mod
 
-If you are the host, you can learn about _Generating a single player game_ or _Generating a multiplayer game_
-[here](https://archipelago.gg/tutorial/Archipelago/setup_en#generating-a-single-player-game).
-Note that since the game is not core-verified, you will need to follow the instructions for
-_On your local installation_, **not** _On the website_.
-Once the seed is generated, you can continue to
-[_Hosting an archipelago server_](https://archipelago.gg/tutorial/Archipelago/setup_en#hosting-an-archipelago-server).
-You can host from your PC or on the website; the latter is recommended for multiplayer games and generally easier setup.
+Build the jar (see [Building](#building)) and copy it over `mods/Archipelago.jar` in the NeoForge server folder
+created by the Minecraft Client (by default `Minecraft AP Server Directory/NeoForge 26.2.0/mods/`).
+Leave `Archipelago.jar.version` as it is.
 
-Once that is done, the host will provide you with either a link to download your data file,
-or with a zip file containing everyone's data files. Your data file should have a `.apmc` extension.
+From reading the client code (not tested), the Archipelago Minecraft Client compares that version file with its own
+list each time it starts a server. If the upstream version changes, it probably replaces your jar with the official
+one, which does not know the BACAP locations. Copy yours back if that happens.
 
-### Running the Minecraft Server
+### 3. The datapack
 
-_If you're using a server hosting service, please see [**Manual Installation**](#manual-installation) instead._
+Download the BACAP build for 26.2 from [Modrinth](https://modrinth.com/datapack/blazeandcaves-advancements-pack)
+and put the zip in `<world folder>/datapacks/`. The world folder is named `Archipelago-<seed>-P<slot>` and sits next to
+the server files. You can create the `datapacks` folder before the first start, or add the zip after it and restart.
 
-Open the Minecraft Client from the Archipelago Launcher, and click on "Open APMC File".
-This will allow you to select the APMC file you downloaded. Once opened, it will start the server.
-If this is your first time running the server, it is required to ask if you accept Minecraft's EULA,
-then it will automatically download the required Java and NeoForge Versions.
-Once the server is running **you must keep the console open**, or else the server will shut down.
+Check with `/datapack list` on the server console: the pack must be enabled.
 
-If you close the server, or the server does shut down unexpectedly, you can simply reopen the Minecraft Client
-and select your Minecraft World from the list to restart the server. You can also rename the world to identify it from
-other Minecraft Archipelago Games you may be running.
+## YAML options
 
-When you are finished with the Minecraft World, you may delete it from the list.
+All options go under `Minecraft:`. Options not listed here are unchanged from upstream.
 
-### Connect to the MultiServer
+| Option | Default | Effect |
+|---|---|---|
+| `include_bacap` | `false` | Makes BACAP advancements locations. |
+| `bacap_statistics` | `true` | Includes the Statistics tab (long grinds such as walking or minecart distance). |
+| `bacap_super_challenges` | `false` | Includes the Super Challenges tab (`All the Items!`, `A Million Blocks Away`, ...) and the `Super Challenges Milestone`. |
+| `bacap_excluded` | empty | List of advancement names to remove. A name shared by two advancements ends with its tab, for example `Time to Mine! (bacap)`. |
+| `bacap_progression` | `false` | Allows progression items on BACAP locations. See the notes below. |
+| `advancement_goal` | `40` | Maximum is now 1245 (138 plus all BACAP locations). |
 
-Using Minecraft 26.1, connect to the server. The IP address is:
-- `localhost` if you're hosting
-- provided to you by the server hosting service, if using one
-- your friend's public IP address, if they're port forwarding
+Example for a short test game:
 
-Once you are in game, the mod should auto connect to your Archipelago room. If it doesn't,
-type `/connect <AP-Address> (Port) (Password)` where `<AP-Address>` is the address of the
-Archipelago server, i.e. `archipelago.gg`.
-`(Port)` is only required if the Archipelago server is not using the default port of 38281.
-`(Password)` is only required if the Archipelago server you are using has a password set.
+```yaml
+name: Player
+game: Minecraft
+Minecraft:
+  include_bacap: true
+  advancement_goal: 5
+  required_bosses: none
+```
 
-### Play the game
+With the defaults and `include_bacap: true`, the pool is 138 vanilla and 1066 BACAP locations.
 
-When the console tells you that you have joined the room, you're all set. Congratulations on successfully joining a
-multiworld game! At this point any additional Minecraft players may connect to your NeoForge server.
-To start the game once everyone is ready, use the command `/start`.
+## Playing a solo game
 
-## Manual Installation
+1. Put the YAML in `Players/` and run `ArchipelagoGenerate`.
+2. Start `ArchipelagoServer` on the generated zip.
+3. Open the `.apmc` file with the Minecraft Client. It installs and starts the server.
+4. Add the BACAP zip to the world's `datapacks` folder and restart the server if needed.
+5. Join with Minecraft 26.2, then run `/start`.
 
-This is an alternative to the "Running the Minecraft Server" step; all other instructions must still be followed.
-Please note that support for manual installations may be limited.
-Additionally, these steps do not allow you to play a Singleplayer World; singleplayer is not supported at this time.
+If the `.apmc` has no server address, run `/connect <address> <port>` on the server console.
 
-1. Download and install the latest version of [Java](https://adoptium.net/temurin/releases)
-2. Download the NeoForgeAP mod from the [releases](https://github.com/qixils/NeoForgeAP/releases)
-   and note the Minecraft version listed at the end of the filename.
-3. Download the matching NeoForge [installer](https://neoforged.net/) and follow the prompts to Install a Server.
-    - On a remote hosting service, you would instead use their configuration panel to do this automatically for you.
-    - For further information, including how to install from a command line, see the [NeoForge guide](https://docs.neoforged.net/user/docs/server/)
-4. In the root of the generated server, create a `mods` folder add the downloaded mod to it.
-    - On a remote hosting service, look for a "Files" or "FTP" tab to do this.
-5. In the root of the generated server, create an `APData` folder and add your .apmc to it.
-6. Start the server.
-   Note on the first launch it will generate a eula.txt file you have to edit to approve then relaunch the server.
+## Notes and limits
+
+- BACAP locations only hold junk and useful items unless `bacap_progression` is on. This keeps the game beatable.
+  With `bacap_progression: true` the logic is rough (tab and frame only: non-task advancements need iron) and a softlock is possible.
+  Only the generation was tested in that mode.
+- The mod does not know the YAML exclusions. An excluded advancement that you complete anyway raises the goal counter
+  in the mod, but sends nothing to the server.
+- Receiving many items at once is normal when you complete many advancements together. After the threading fix this did
+  not crash in testing, but it was not tested with very large batches.
+- IDs are the position of the advancement path in alphabetical order, starting at 1000. They are stable for one BACAP
+  version. Another BACAP version shifts them and breaks seeds generated before.
+- Four advancements in BACAP's `technical` tab (cheat detectors) and the tab roots are not locations.
+
+## Updating or changing the BACAP version
+
+```
+python3 -I tools/gen_bacap.py <BACAP zip> <this repo> apworld/minecraft/data
+```
+
+Then rebuild the jar and the apworld. The script also holds the `DUPLICATES` list of dropped advancements.
+
+## Building
+
+The jar needs a JDK 25 toolchain. Gradle downloads it by itself, so any recent JDK can start Gradle.
+
+```
+./gradlew build
+```
+
+The jar is written to `build/libs/aprandomizer-2.2.1-26.2.jar`.
+
+## Credits and license
+
+- Mod: coehlrich, lexikiq (qixils), Red. Original Forge implementation: KonoTyran. See upstream.
+- Apworld: qixils, Seafo, cjmang.
+- BlazeandCave's Advancements Pack: BlazeandCave. It is not part of this repository, follow its own terms.
+
+The mod is MIT licensed, as upstream. See `LICENSE`.
