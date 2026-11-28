@@ -39,9 +39,12 @@ The BACAP datapack itself is not included and is not modified. You install it in
 
 You need all three parts. The mod and the apworld must come from the same build, because they share the IDs.
 
+The mod jar (`aprandomizer-*.jar`) and `minecraft.apworld` are attached to each
+[release](../../releases). Download both from the same release. Building them yourself is only needed to change the code.
+
 ### 1. The apworld
 
-Build it, then install it with the Archipelago Launcher ("Install APWorld"):
+Install `minecraft.apworld` from the release with the Archipelago Launcher ("Install APWorld"). To build it yourself:
 
 ```
 cd apworld
@@ -53,7 +56,7 @@ If a `minecraft.apworld` already sits in your `worlds/` or `custom_worlds/` fold
 
 ### 2. The mod
 
-Build the jar (see [Building](#building)) and copy it over `mods/Archipelago.jar` in the NeoForge server folder
+Take the jar from the release (or build it, see [Building](#building)) and copy it over `mods/Archipelago.jar` in the NeoForge server folder
 created by the Minecraft Client (by default `Minecraft AP Server Directory/NeoForge 26.2.0/mods/`).
 Leave `Archipelago.jar.version` as it is.
 
@@ -128,7 +131,8 @@ Then rebuild the jar and the apworld. The script also holds the `DUPLICATES` lis
 
 ## Building
 
-The jar needs a JDK 25 toolchain. Gradle downloads it by itself, so any recent JDK can start Gradle.
+Releases are built by `.github/workflows/release.yml` when a tag starting with `v` is pushed.
+To build locally, the jar needs a JDK 25 toolchain. Gradle downloads it by itself, so any recent JDK can start Gradle.
 
 ```
 ./gradlew build

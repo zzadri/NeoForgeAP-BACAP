@@ -42,9 +42,12 @@ Le datapack BACAP n'est pas inclus et n'est pas modifié. Tu l'installes toi-mê
 
 Il faut les trois parties. Le mod et l'apworld doivent venir du même build, car ils partagent les IDs.
 
+Le jar du mod (`aprandomizer-*.jar`) et `minecraft.apworld` sont joints à chaque [release](../../releases). Télécharge
+les deux depuis la même release. Les compiler soi-même n'est utile que pour modifier le code.
+
 ### 1. L'apworld
 
-Construis-le, puis installe-le avec le Launcher Archipelago (« Install APWorld ») :
+Installe `minecraft.apworld` de la release avec le Launcher Archipelago (« Install APWorld »). Pour le construire toi-même :
 
 ```
 cd apworld
@@ -56,7 +59,7 @@ Si un `minecraft.apworld` est déjà dans ton dossier `worlds/` ou `custom_world
 
 ### 2. Le mod
 
-Construis le jar (voir [Compilation](#compilation)) et copie-le sur `mods/Archipelago.jar` dans le dossier du serveur
+Prends le jar de la release (ou compile-le, voir [Compilation](#compilation)) et copie-le sur `mods/Archipelago.jar` dans le dossier du serveur
 NeoForge créé par le Minecraft Client (par défaut `Minecraft AP Server Directory/NeoForge 26.2.0/mods/`).
 Ne touche pas à `Archipelago.jar.version`.
 
@@ -133,7 +136,8 @@ Reconstruis ensuite le jar et l'apworld. Le script contient aussi la liste `DUPL
 
 ## Compilation
 
-Le jar demande une toolchain JDK 25. Gradle la télécharge tout seul, donc n'importe quel JDK récent suffit pour lancer Gradle.
+Les releases sont construites par `.github/workflows/release.yml` quand un tag commençant par `v` est poussé.
+Pour compiler en local, le jar demande une toolchain JDK 25. Gradle la télécharge tout seul, donc n'importe quel JDK récent suffit pour lancer Gradle.
 
 ```
 ./gradlew build

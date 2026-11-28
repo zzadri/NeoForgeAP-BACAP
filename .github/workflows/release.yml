@@ -1,0 +1,35 @@
+name: Release
+
+# Pushing a tag such as v2.2.1-bacap.1 builds the mod and the apworld and attaches them to a GitHub release.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Build the mod
+        run: ./gradlew :build -x test --no-daemon
+
+      - name: Build the apworld
+        run: cd apworld && zip -r ../minecraft.apworld minecraft -x "*__pycache__*"
+
+      - name: Create the release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/libs/aprandomizer-*.jar
+            minecraft.apworld
+          generate_release_notes: true
