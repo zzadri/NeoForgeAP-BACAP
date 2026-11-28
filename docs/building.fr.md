@@ -47,5 +47,5 @@ Le jar et l'apworld sont ensuite reconstruits.
 ## Publier une release
 
 `.github/workflows/release.yml` s'exécute quand un tag commençant par `v` est poussé. Il compile le jar, zippe l'apworld
-et joint les deux à une release GitHub. Pousser `v2.2.1-bacap.1` suffit ; `git push --tags` pousserait aussi les tags du
+et joint les deux à une release GitHub. Pousser `v1.0.0-bacap.1` suffit ; `git push --tags` pousserait aussi les tags du
 projet d'origine.
